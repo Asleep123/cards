@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GameType {
+  BLACKJACK
+}
+
+enum GameStatus {
+  WAITING // For multiplayer games awaiting players
+  ACTIVE
+  FINISHED
+  CANCELLED // Timeout or manual cancel
+}
+
+model Game {
+  id String @id @default(cuid())
+
+  status GameStatus
+  type   GameType
+
+  blackjack BlackjackGame?
+
+  players GamePlayer[]
+  results GameResult[]
+
+  createdAt DateTime  @default(now())
+  endedAt   DateTime?
+  startedAt DateTime?
+}
+
+model User {
+  id        String   @id // Discord ID
+  createdAt DateTime @default(now())
+  gamePlayers GamePlayer[]
+  gameResults GameResult[]
+}
+
+model GamePlayer {
+  gameId   String
+  userId   String // Discord ID
+  order    Int? // Order in play
+  joinedAt DateTime @default(now())
+
+  score Int?
+  hand Json[]
+
+  privateMessageId String? // ID of ephemeral message to show user private things
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, userId])
+}
+
+model GameResult {
+  id        String   @id @default(cuid())
+  gameId    String
+  userId    String
+  placement Int? // For multi player games that have placement
+  score     Int? // For games that have score
+  won       Boolean
+  tie Boolean // For games that can tie (no winner)
+  createdAt DateTime @default(now())
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, userId])
+}
+
+model BlackjackGame {
+  gameId String @id
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  deck Json[] // { suit: Suit, value: number }
+  dealerHand Json[]
+  currentTurn String // for Blackjack, 0 is dealer, otherwise Discord ID
+}
