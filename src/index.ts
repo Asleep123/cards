@@ -21,5 +21,5 @@ export const client = new Client(
 	}
 )
 
-createServer(client, { port: 3000 })
-console.log("Listening at port 3000")
+createServer(client, { port: env.PORT })
+console.log(`Listening on port ${env.PORT}`)

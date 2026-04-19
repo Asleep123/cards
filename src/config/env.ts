@@ -6,7 +6,8 @@ export const env = createEnv({
 		DISCORD_TOKEN: z.string(),
 		DISCORD_PUBLIC_KEY: z.string(),
 		DISCORD_CLIENT_ID: z.string(),
-		BASE_URL: z.string()
+		BASE_URL: z.string(),
+        PORT: z.string().default("3000")
 	},
 	runtimeEnv: process.env
 })
